@@ -31,8 +31,10 @@ collection = client[db_name][collection_name]
 
 # --- Embeddings + VectorStore ---
 embeddings = OllamaEmbeddings(model=OLLAMA_EMBEDDING_MODEL)
-vectorstore = PineconeVectorStore(
-    data_chunks, embeddings, pinecone_index_name
+vectorstore = PineconeVectorStore.from_documents(
+    documents=data_chunks,
+    embedding=embeddings,
+    index_name=pinecone_index_name
 )
 
 # --- Retriever ---

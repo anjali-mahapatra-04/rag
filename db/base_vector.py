@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 import logging
-from config.settings import Settings
+# from config.settings import
 from langchain_community.embeddings import OllamaEmbeddings
 from langchain_pinecone import PineconeVectorStore
 from langchain_community.vectorstores import Chroma

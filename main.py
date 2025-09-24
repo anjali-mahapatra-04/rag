@@ -2,9 +2,6 @@ from rag.query_chain import run_query_chain
 from etl.load import load_pdf
 from etl.transform import transform_and_ingest
 from utils.logger import logger
-from config.settings import load_env
-
-load_env()
 
 def main():
     logger.info("Loading PDF...")

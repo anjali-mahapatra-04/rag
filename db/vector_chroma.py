@@ -1,28 +1,15 @@
-# db/vector_chroma.py
-
-import os
-from langchain_community.vectorstores import Chroma
+import logging
+from vector_chroma import Chroma
 from langchain_ollama import OllamaEmbeddings
-from dotenv import load_dotenv
+from db.base_vector import BaseVectorDB
 
-# Load environment variables
-load_dotenv()
+logger = logging.getLogger(__name__)
 
-def get_chroma_vectorstore():
-    # Get model name and persistence directory
-    embedding_model = os.getenv("EMBEDDING_MODEL", "embeddinggemma")
-    persist_directory = os.getenv("CHROMA_PERSIST_DIR", "chroma_db")
+class ChromaVectorDB(BaseVectorDB):
+    def __init__(self, persist_dir="chroma_db"):
+        self.persist_dir = persist_dir
 
-    # Initialize Ollama embeddings
-    embeddings = OllamaEmbeddings(
-        model=embedding_model,
-        base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    )
+    def get_store(self):
+        embeddings = OllamaEmbeddings(model="nomic-embed-text")
+        return Chroma(embedding_function=embeddings, persist_directory=self.persist_dir)
 
-    # Initialize Chroma vector store
-    vectorstore = Chroma(
-        persist_directory=persist_directory,
-        embedding_function=embeddings
-    )
-
-    return vectorstore

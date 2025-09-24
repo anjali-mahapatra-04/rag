@@ -1,36 +1,21 @@
-# db/vector_mongodb.py
-
-import os
-from dotenv import load_dotenv
+import logging
 from pymongo import MongoClient
-from langchain_community.vectorstores import MongoDBAtlasVectorSearch
 from langchain_ollama import OllamaEmbeddings
+from db.base_vector import BaseVectorDB
 
-# Load environment variables
-load_dotenv()
+logger = logging.getLogger(__name__)
 
-def get_mongodb_vectorstore():
-    # Environment variables
-    mongo_uri = os.getenv("MONGODB_URI")
-    db_name = os.getenv("MONGODB_DB_NAME")
-    collection_name = os.getenv("MONGODB_COLLECTION_NAME")
-    embedding_model = os.getenv("EMBEDDING_MODEL", "embeddinggemma")
-    base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+class MongoVectorDB(BaseVectorDB):
+    def __init__(self, uri, db_name, collection_name):
+        self.uri = uri
+        self.db_name = db_name
+        self.collection_name = collection_name
 
-    # MongoDB client
-    client = MongoClient(mongo_uri)
-    collection = client[db_name][collection_name]
+    def get_store(self):
+        client = MongoClient(self.uri)
+        db = client[self.db_name]
+        collection = db[self.collection_name]
+        embeddings = OllamaEmbeddings(model="nomic-embed-text")
+        
+        return {"collection": collection, "embeddings": embeddings}
 
-    # Initialize Ollama embeddings
-    embeddings = OllamaEmbeddings(
-        model=embedding_model,
-        base_url=base_url
-    )
-
-    # Initialize MongoDB vector store
-    vectorstore = MongoDBAtlasVectorSearch(
-        collection=collection,
-        embedding=embeddings
-    )
-
-    return vectorstore

@@ -4,6 +4,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 logger = logging.getLogger(__name__)
 
+data_chunks = []
+
 def load_and_split_pdf(file_path="etl/data/transformer.pdf", chunk_size=1000, chunk_overlap=200):
     loader = PyPDFLoader(os.path.abspath(file_path))
     docs = loader.load()
@@ -12,3 +14,5 @@ def load_and_split_pdf(file_path="etl/data/transformer.pdf", chunk_size=1000, ch
     chunks = splitter.split_documents(docs)
     logger.info(f"Split into {len(chunks)} chunks")
     return chunks
+
+data_chunks = load_and_split_pdf()
